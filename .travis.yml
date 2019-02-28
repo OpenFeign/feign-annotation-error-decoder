@@ -15,8 +15,7 @@ before_install:
 
 install:
   # Override default travis to use the maven wrapper
-  - gpg --list-keys
-  - ./mvnw install -DskipTests=true -Dmaven.javadoc.skip=true -B -V
+  - ./mvnw install -DskipTests=true -Dmaven.javadoc.skip=true -Dgpg.skip=true -B -V
 
 script:
   - ./travis/publish.sh
