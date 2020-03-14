@@ -76,9 +76,8 @@ public class AnnotationErrorDecoder implements ErrorDecoder {
 
             Map<String, MethodErrorHandler> methodErrorHandlerMap = new HashMap<String, MethodErrorHandler>();
             for(Method method : apiType.getMethods()) {
-            if(isAnnotationPresent(method)) {
+                if(isAnnotationPresent(method)) {
                     ErrorHandlingDefinition methodErrorHandling = readAnnotation(getAnnotation(method), responseBodyDecoder);
-                    readAnnotation(getAnnotation(method), responseBodyDecoder);
                     ExceptionGenerator methodDefault = methodErrorHandling.defaultThrow;
                     if(methodDefault.getExceptionType().equals(ErrorHandling.NO_DEFAULT.class)) {
                         methodDefault = classLevelDefault;
