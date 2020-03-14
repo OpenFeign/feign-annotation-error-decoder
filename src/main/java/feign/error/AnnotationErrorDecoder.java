@@ -3,7 +3,8 @@ package feign.error;
 import feign.Response;
 import feign.codec.Decoder;
 import feign.codec.ErrorDecoder;
-
+import java.lang.annotation.Annotation;
+import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
@@ -67,16 +68,17 @@ public class AnnotationErrorDecoder implements ErrorDecoder {
                 .build();
             Map<Integer, ExceptionGenerator> classLevelStatusCodeDefinitions = new HashMap<Integer, ExceptionGenerator>();
 
-            if(apiType.isAnnotationPresent(ErrorHandling.class)) {
-                ErrorHandlingDefinition classErrorHandlingDefinition = readAnnotation(apiType.getAnnotation(ErrorHandling.class), responseBodyDecoder);
+            if(isAnnotationPresent(apiType)) {
+                ErrorHandlingDefinition classErrorHandlingDefinition = readAnnotation(getAnnotation(apiType), responseBodyDecoder);
                 classLevelDefault = classErrorHandlingDefinition.defaultThrow;
                 classLevelStatusCodeDefinitions = classErrorHandlingDefinition.statusCodesMap;
             }
 
             Map<String, MethodErrorHandler> methodErrorHandlerMap = new HashMap<String, MethodErrorHandler>();
             for(Method method : apiType.getMethods()) {
-                if(method.isAnnotationPresent(ErrorHandling.class)) {
-                    ErrorHandlingDefinition methodErrorHandling = readAnnotation(method.getAnnotation(ErrorHandling.class), responseBodyDecoder);
+            if(isAnnotationPresent(method)) {
+                    ErrorHandlingDefinition methodErrorHandling = readAnnotation(getAnnotation(method), responseBodyDecoder);
+                    readAnnotation(getAnnotation(method), responseBodyDecoder);
                     ExceptionGenerator methodDefault = methodErrorHandling.defaultThrow;
                     if(methodDefault.getExceptionType().equals(ErrorHandling.NO_DEFAULT.class)) {
                         methodDefault = classLevelDefault;
@@ -116,6 +118,23 @@ public class AnnotationErrorDecoder implements ErrorDecoder {
             }
 
             return new ErrorHandlingDefinition(defaultException, statusCodesDefinition);
+        }
+
+        private boolean isAnnotationPresent(AnnotatedElement apiType) {
+            return getAnnotation(apiType) != null;
+        }
+
+        private ErrorHandling getAnnotation(AnnotatedElement apiType) {
+            ErrorHandling annotation = apiType.getAnnotation(ErrorHandling.class);
+            if (annotation == null) {
+                for (Annotation metaAnnotation : apiType.getAnnotations()) {
+                    annotation = metaAnnotation.annotationType().getAnnotation(ErrorHandling.class);
+                    if (annotation != null) {
+                        break;
+                    }
+                }
+            }
+            return annotation;
         }
 
         private static class ErrorHandlingDefinition {
