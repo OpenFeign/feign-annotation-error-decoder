@@ -119,14 +119,14 @@ public class AnnotationErrorDecoder implements ErrorDecoder {
             return new ErrorHandlingDefinition(defaultException, statusCodesDefinition);
         }
 
-        private boolean isAnnotationPresent(AnnotatedElement apiType) {
-            return getAnnotation(apiType) != null;
+        private boolean isAnnotationPresent(AnnotatedElement element) {
+            return getAnnotation(element) != null;
         }
 
-        private ErrorHandling getAnnotation(AnnotatedElement apiType) {
-            ErrorHandling annotation = apiType.getAnnotation(ErrorHandling.class);
+        private ErrorHandling getAnnotation(AnnotatedElement element) {
+            ErrorHandling annotation = element.getAnnotation(ErrorHandling.class);
             if (annotation == null) {
-                for (Annotation metaAnnotation : apiType.getAnnotations()) {
+                for (Annotation metaAnnotation : element.getAnnotations()) {
                     annotation = metaAnnotation.annotationType().getAnnotation(ErrorHandling.class);
                     if (annotation != null) {
                         break;
