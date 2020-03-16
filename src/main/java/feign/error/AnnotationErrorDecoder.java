@@ -68,16 +68,18 @@ public class AnnotationErrorDecoder implements ErrorDecoder {
                 .build();
             Map<Integer, ExceptionGenerator> classLevelStatusCodeDefinitions = new HashMap<Integer, ExceptionGenerator>();
 
-            if(isAnnotationPresent(apiType)) {
-                ErrorHandlingDefinition classErrorHandlingDefinition = readAnnotation(getAnnotation(apiType), responseBodyDecoder);
+            final ErrorHandling classLevelAnnotation = getAnnotation(apiType);
+            if(classLevelAnnotation != null) {
+                ErrorHandlingDefinition classErrorHandlingDefinition = readAnnotation(classLevelAnnotation, responseBodyDecoder);
                 classLevelDefault = classErrorHandlingDefinition.defaultThrow;
                 classLevelStatusCodeDefinitions = classErrorHandlingDefinition.statusCodesMap;
             }
 
             Map<String, MethodErrorHandler> methodErrorHandlerMap = new HashMap<String, MethodErrorHandler>();
             for(Method method : apiType.getMethods()) {
-                if(isAnnotationPresent(method)) {
-                    ErrorHandlingDefinition methodErrorHandling = readAnnotation(getAnnotation(method), responseBodyDecoder);
+                final ErrorHandling methodLevelAnnotation = getAnnotation(method);
+                if(methodLevelAnnotation != null) {
+                    ErrorHandlingDefinition methodErrorHandling = readAnnotation(methodLevelAnnotation, responseBodyDecoder);
                     ExceptionGenerator methodDefault = methodErrorHandling.defaultThrow;
                     if(methodDefault.getExceptionType().equals(ErrorHandling.NO_DEFAULT.class)) {
                         methodDefault = classLevelDefault;
@@ -117,10 +119,6 @@ public class AnnotationErrorDecoder implements ErrorDecoder {
             }
 
             return new ErrorHandlingDefinition(defaultException, statusCodesDefinition);
-        }
-
-        private boolean isAnnotationPresent(AnnotatedElement element) {
-            return getAnnotation(element) != null;
         }
 
         private ErrorHandling getAnnotation(AnnotatedElement element) {
