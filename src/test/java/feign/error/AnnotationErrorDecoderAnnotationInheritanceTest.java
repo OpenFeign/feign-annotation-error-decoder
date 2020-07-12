@@ -35,10 +35,12 @@ public class AnnotationErrorDecoderAnnotationInheritanceTest extends
       name = "{0}: When error code ({1}) on method ({2}) should return exception type ({3})")
   public static Iterable<Object[]> data() {
     return Arrays.asList(new Object[][] {
+        {"Test Code Specific At Method", 402, "method1Test", MethodLevelDefaultException.class},
+        {"Test Code Specific At Method", 403, "method1Test", MethodLevelNotFoundException.class},
         {"Test Code Specific At Method", 404, "method1Test", MethodLevelNotFoundException.class},
-        {"Test Code Specific At Method", 403, "method1Test", MethodLevelDefaultException.class},
+        {"Test Code Specific At Method", 402, "method2Test", ClassLevelDefaultException.class},
+        {"Test Code Specific At Method", 403, "method2Test", MethodLevelNotFoundException.class},
         {"Test Code Specific At Method", 404, "method2Test", ClassLevelNotFoundException.class},
-        {"Test Code Specific At Method", 403, "method2Test", ClassLevelDefaultException.class},
     });
   }
 
@@ -68,36 +70,36 @@ public class AnnotationErrorDecoderAnnotationInheritanceTest extends
     @MethodError
     void method1Test();
 
-    @ErrorHandling
+    @ErrorHandling(
+        codeSpecific = {@ErrorCodes(codes = {403}, generate = MethodLevelNotFoundException.class)})
     void method2Test();
   }
 
-  @ErrorHandling(codeSpecific = {
-      @ErrorCodes(codes = {404}, generate = ClassLevelNotFoundException.class),
-  },
+  @ErrorHandling(
+      codeSpecific = {@ErrorCodes(codes = {404}, generate = ClassLevelNotFoundException.class),},
       defaultException = ClassLevelDefaultException.class)
   @Retention(RetentionPolicy.RUNTIME)
   @interface ClassError {
   }
 
-  @ErrorHandling(codeSpecific = {
-      @ErrorCodes(codes = {404}, generate = MethodLevelNotFoundException.class),
-  },
+  @ErrorHandling(
+      codeSpecific = {
+          @ErrorCodes(codes = {404, 403}, generate = MethodLevelNotFoundException.class),},
       defaultException = MethodLevelDefaultException.class)
   @Retention(RetentionPolicy.RUNTIME)
   @interface MethodError {
   }
 
-  static class ClassLevelNotFoundException extends Exception {
-    public ClassLevelNotFoundException() {}
-  }
   static class ClassLevelDefaultException extends Exception {
     public ClassLevelDefaultException() {}
   }
-  static class MethodLevelNotFoundException extends Exception {
-    public MethodLevelNotFoundException() {}
+  static class ClassLevelNotFoundException extends Exception {
+    public ClassLevelNotFoundException() {}
   }
   static class MethodLevelDefaultException extends Exception {
     public MethodLevelDefaultException() {}
+  }
+  static class MethodLevelNotFoundException extends Exception {
+    public MethodLevelNotFoundException() {}
   }
 }
