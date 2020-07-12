@@ -16,7 +16,6 @@ package feign.error;
 import feign.Response;
 import feign.codec.Decoder;
 import feign.codec.ErrorDecoder;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
@@ -98,7 +97,8 @@ public class AnnotationErrorDecoder implements ErrorDecoder {
       for (Method method : apiType.getMethods()) {
         ErrorHandling methodLevelAnnotation = getErrorHandlingAnnotation(method);
         if (methodLevelAnnotation != null) {
-          ErrorHandlingDefinition methodErrorHandling = readAnnotation(methodLevelAnnotation, responseBodyDecoder);
+          ErrorHandlingDefinition methodErrorHandling =
+              readAnnotation(methodLevelAnnotation, responseBodyDecoder);
           ExceptionGenerator methodDefault = methodErrorHandling.defaultThrow;
           if (methodDefault.getExceptionType().equals(ErrorHandling.NO_DEFAULT.class)) {
             methodDefault = classLevelDefault;
