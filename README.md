@@ -266,6 +266,8 @@ There are some limitations and rules to keep in mind when using meta-annotation:
   - `@ErrorHandling` has **precedence** over any meta-annotation when placed together on a class or method
   - a meta-annotation on a child interface (method or class) has **precedence** over the error handling defined in the 
     parent interface
+- having a meta-annotation on a meta-annotation is not supported, only the annotations on a type are checked for a 
+  `@ErrorHandling`
 - when multiple meta-annotations with an `@ErrorHandling` annotation are present on a class or method the first one
   which is returned by java API is used to figure out the error handling, the others are not considered, so it is
   advisable to have only one meta-annotation on each method or class as the order is not guaranteed. 
@@ -275,8 +277,8 @@ There are some limitations and rules to keep in mind when using meta-annotation:
 Example:
 
 Let's assume multiple methods need to handle the response-code `404` in the same way but differently what is 
-specified in the default error handling on the class-level. In that case, to avoid also duplicate annotation definitions
-on all affected methods a meta-annotation can reduce the amount of code to be written to handle this `404` differently.
+specified in the `@ErrorHandling` annotation on the class-level. In that case, to avoid also duplicate annotation definitions
+on the affected methods a meta-annotation can reduce the amount of code to be written to handle this `404` differently.
 
 In the following code the status-code `404` is handled on a class level which throws an `UnknownItemException` for all
 methods inside this interface. For the methods `contributors` and `languages` a different exceptions needs to be thrown,
