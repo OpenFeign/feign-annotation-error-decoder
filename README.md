@@ -1,5 +1,23 @@
 Annotation Error Decoder
 =========================
+
+> **Moved:** Annotation Error Decoder now lives in the main Feign repository as the
+> [`annotation-error-decoder` module](https://github.com/OpenFeign/feign/tree/master/annotation-error-decoder).
+> This repository is archived and no longer maintained.
+
+```xml
+<dependency>
+  <groupId>io.github.openfeign</groupId>
+  <artifactId>feign-annotation-error-decoder</artifactId>
+  <version>13.19</version>
+</dependency>
+```
+
+Releases now follow the Feign version. See the
+[module README](https://github.com/OpenFeign/feign/tree/master/annotation-error-decoder) for usage.
+
+Legacy
+------
 [![Join the chat at https://gitter.im/OpenFeign/feign](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/OpenFeign/feign?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 [![Build Status](https://travis-ci.org/OpenFeign/feign-annotation-error-decoder.svg?branch=master)](https://travis-ci.org/OpenFeign/feign-annotation-error-decoder)
 [![Download](https://api.bintray.com/packages/openfeign/maven/feign-annotation-error-decoder/images/download.svg) ](https://bintray.com/openfeign/maven/feign-annotation-error-decoder/_latestVersion)
